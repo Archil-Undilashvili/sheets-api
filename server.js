@@ -7,13 +7,17 @@ app.use(cors());
 let cache = { data: null, updatedAt: 0 };
 
 const SHEET_ID = '16X6WVCMDCdjlSienfe2we2M-Ljcvfw7MSFyYfQO5Y7s';
-const API_KEY = 'AIzaSyAiq4iGYcWemyoF1JhS-cD2oM-gMF2LdOY';
+const API_KEY = process.env.GOOGLE_SHEETS_API_KEY;
+if (!API_KEY) {
+  console.error('Missing GOOGLE_SHEETS_API_KEY environment variable. Set it in Render > sheets-api > Environment.');
+  process.exit(1);
+}
 const RANGE = 'COMB1!A1:S30';
 
 async function refreshCache() {
   try {
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`;
-    console.log('Fetching URL:', url);
+    console.log('Fetching sheet range:', RANGE);
     const res = await fetch(url);
     const text = await res.text();
     console.log('Response:', text.substring(0, 300));
